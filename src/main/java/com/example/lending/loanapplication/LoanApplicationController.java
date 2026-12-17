@@ -1,7 +1,11 @@
 package com.example.lending.loanapplication;
 
+import com.example.lending.loan.dto.LoanResponse;
+import com.example.lending.loanapplication.dto.ApproveLoanRequest;
 import com.example.lending.loanapplication.dto.LoanApplicationRequest;
 import com.example.lending.loanapplication.dto.LoanApplicationResponse;
+import com.example.lending.loanapplication.dto.RejectLoanRequest;
+import com.example.lending.loanapplication.dto.StartReviewRequest;
 import jakarta.validation.Valid;
 import java.net.URI;
 import java.util.List;
@@ -48,6 +52,25 @@ public class LoanApplicationController {
     public LoanApplicationResponse update(
             @PathVariable UUID id, @Valid @RequestBody LoanApplicationRequest request) {
         return loanApplicationService.update(id, request);
+    }
+
+    @PostMapping("/{id}/review")
+    public LoanApplicationResponse startReview(
+            @PathVariable UUID id, @Valid @RequestBody StartReviewRequest request) {
+        return loanApplicationService.startReview(id, request);
+    }
+
+    @PostMapping("/{id}/approve")
+    public ResponseEntity<LoanResponse> approve(
+            @PathVariable UUID id, @Valid @RequestBody ApproveLoanRequest request) {
+        LoanResponse loan = loanApplicationService.approve(id, request);
+        return ResponseEntity.created(URI.create("/api/loans/" + loan.loanId())).body(loan);
+    }
+
+    @PostMapping("/{id}/reject")
+    public LoanApplicationResponse reject(
+            @PathVariable UUID id, @Valid @RequestBody RejectLoanRequest request) {
+        return loanApplicationService.reject(id, request);
     }
 
     @DeleteMapping("/{id}")

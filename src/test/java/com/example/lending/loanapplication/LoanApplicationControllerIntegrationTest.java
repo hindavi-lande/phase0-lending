@@ -13,6 +13,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.example.lending.borrower.Borrower;
 import com.example.lending.borrower.BorrowerRepository;
 import com.example.lending.borrower.BorrowerStatus;
+import com.example.lending.loan.InstallmentRepository;
+import com.example.lending.loan.LoanRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.math.BigDecimal;
@@ -45,8 +47,16 @@ class LoanApplicationControllerIntegrationTest {
     @Autowired
     private LoanApplicationRepository loanApplicationRepository;
 
+    @Autowired
+    private LoanRepository loanRepository;
+
+    @Autowired
+    private InstallmentRepository installmentRepository;
+
     @BeforeEach
     void clean() {
+        installmentRepository.deleteAll();
+        loanRepository.deleteAll();
         loanApplicationRepository.deleteAll();
         borrowerRepository.deleteAll();
     }
@@ -80,11 +90,11 @@ class LoanApplicationControllerIntegrationTest {
 
         mockMvc.perform(put("/api/loan-applications/{id}", id)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(applicationJson(borrowerId, "30000.00", 36, "Debt consolidation", "UNDER_REVIEW")))
+                        .content(applicationJson(borrowerId, "30000.00", 36, "Debt consolidation", "SUBMITTED")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.requestedAmount").value(30000.00))
                 .andExpect(jsonPath("$.termMonths").value(36))
-                .andExpect(jsonPath("$.status").value("UNDER_REVIEW"));
+                .andExpect(jsonPath("$.status").value("SUBMITTED"));
 
         mockMvc.perform(delete("/api/loan-applications/{id}", id))
                 .andExpect(status().isNoContent());
@@ -194,10 +204,10 @@ class LoanApplicationControllerIntegrationTest {
 
         mockMvc.perform(put("/api/loan-applications/{id}", id)
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(applicationJson(graceId, "18000.00", 18, "Wedding", "APPROVED")))
+                        .content(applicationJson(graceId, "18000.00", 18, "Wedding", "SUBMITTED")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.borrowerId").value(graceId.toString()))
-                .andExpect(jsonPath("$.status").value("APPROVED"));
+                .andExpect(jsonPath("$.status").value("SUBMITTED"));
     }
 
     private UUID persistBorrower(String email) {

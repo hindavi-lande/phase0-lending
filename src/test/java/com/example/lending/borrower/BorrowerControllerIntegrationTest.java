@@ -11,6 +11,8 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import com.example.lending.loanapplication.LoanApplicationRepository;
+import com.example.lending.loan.InstallmentRepository;
+import com.example.lending.loan.LoanRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -40,8 +42,16 @@ class BorrowerControllerIntegrationTest {
     @Autowired
     private LoanApplicationRepository loanApplicationRepository;
 
+    @Autowired
+    private LoanRepository loanRepository;
+
+    @Autowired
+    private InstallmentRepository installmentRepository;
+
     @BeforeEach
     void clean() {
+        installmentRepository.deleteAll();
+        loanRepository.deleteAll();
         loanApplicationRepository.deleteAll();
         borrowerRepository.deleteAll();
     }

@@ -1,6 +1,7 @@
 package com.example.lending.loanapplication;
 
 import com.example.lending.borrower.Borrower;
+import com.example.lending.common.ConflictException;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -43,6 +44,21 @@ public class LoanApplication {
 
     @Column(name = "submitted_at", nullable = false)
     private Instant submittedAt;
+
+    @Column(name = "reviewer_id", length = 100)
+    private String reviewerId;
+
+    @Column(name = "reviewed_at")
+    private Instant reviewedAt;
+
+    @Column(name = "decided_at")
+    private Instant decidedAt;
+
+    @Column(name = "reason", length = 200)
+    private String reason;
+
+    @Column(name = "note", length = 200)
+    private String note;
 
     protected LoanApplication() {
         // required by JPA
@@ -108,5 +124,66 @@ public class LoanApplication {
 
     public Instant getSubmittedAt() {
         return submittedAt;
+    }
+
+    public String getReviewerId() {
+        return reviewerId;
+    }
+
+    public Instant getReviewedAt() {
+        return reviewedAt;
+    }
+
+    public Instant getDecidedAt() {
+        return decidedAt;
+    }
+
+    public String getReason() {
+        return reason;
+    }
+
+    public String getNote() {
+        return note;
+    }
+
+    public boolean isDecided() {
+        return status == LoanApplicationStatus.APPROVED || status == LoanApplicationStatus.REJECTED;
+    }
+
+    public void startReview(String reviewerId) {
+        if (status != LoanApplicationStatus.SUBMITTED) {
+            throw new ConflictException(
+                    "Application status cannot change from " + status + " to UNDER_REVIEW");
+        }
+        this.status = LoanApplicationStatus.UNDER_REVIEW;
+        this.reviewerId = reviewerId;
+        this.reviewedAt = Instant.now();
+    }
+
+    public void approve(String reviewerId, String note) {
+        if (status == LoanApplicationStatus.APPROVED) {
+            throw new ConflictException("Application has already been decided");
+        }
+        if (status != LoanApplicationStatus.UNDER_REVIEW) {
+            throw new ConflictException(
+                    "Application status cannot change from " + status + " to APPROVED");
+        }
+        this.status = LoanApplicationStatus.APPROVED;
+        this.reviewerId = reviewerId;
+        this.decidedAt = Instant.now();
+        this.note = note;
+        this.reason = null;
+    }
+
+    public void reject(String reviewerId, String reason) {
+        if (status != LoanApplicationStatus.UNDER_REVIEW) {
+            throw new ConflictException(
+                    "Application status cannot change from " + status + " to REJECTED");
+        }
+        this.status = LoanApplicationStatus.REJECTED;
+        this.reviewerId = reviewerId;
+        this.decidedAt = Instant.now();
+        this.reason = reason;
+        this.note = null;
     }
 }
